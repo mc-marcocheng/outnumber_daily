@@ -6,11 +6,11 @@ Reddit-hosted Redis is scoped to the installed community. The app stores runs, s
 
 | Data | Key | Retention |
 | --- | --- | --- |
-| Runs and personal bests | `season-1:run:<date>:<difficulty>:<userId>` | Until deleted |
-| Participant index per date | `season-1:participants:<date>` | Until deleted |
-| Dates played per user | `season-1:user-dates:<userId>` | Until deleted |
-| Completed dates (streaks) | `season-1:completions:<userId>` | Until deleted |
-| Daily leaderboard | `season-1:lb:<date>:<difficulty>` | 30 days after the last write |
+| Runs and personal bests | `daily-v1:run:<date>:<difficulty>:<userId>` | Until deleted |
+| Participant index per date | `daily-v1:participants:<date>` | Until deleted |
+| Dates played per user | `daily-v1:user-dates:<userId>` | Until deleted |
+| Completed dates (streaks) | `daily-v1:completions:<userId>` | Until deleted |
+| Daily leaderboard | `daily-v1:lb:<date>:<difficulty>` | 30 days after the last write |
 | Profile | `user:<userId>` | 30 days after the last update |
 | Post-to-date lookup | `post-date:<postId>` | 30 days, no player identity |
 

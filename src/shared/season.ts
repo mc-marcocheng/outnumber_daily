@@ -1,4 +1,4 @@
-export type SeasonTier = 'advanced' | 'expert' | 'master';
+type SeasonTier = 'advanced' | 'expert' | 'master';
 
 export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
@@ -17,7 +17,7 @@ export function isDifficulty(value: unknown): value is Difficulty {
 export const SEASON_ANCHOR = '2026-11-11';
 
 /** Prefix for season-scoped storage keys and realtime channels. */
-export const SEASON_ID = 'season-2';
+export const SEASON_ID = 'daily-v1';
 
 export type SeasonPools = Readonly<Record<SeasonTier, readonly string[]>>;
 
@@ -31,7 +31,7 @@ export function addDays(date: string, days: number): string {
   return new Date(utcNoon(date) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
-export function daysBetween(from: string, to: string): number {
+function daysBetween(from: string, to: string): number {
   return Math.round((utcNoon(to) - utcNoon(from)) / DAY_MS);
 }
 

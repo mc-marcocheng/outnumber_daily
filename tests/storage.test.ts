@@ -90,6 +90,15 @@ describe('season storage and retention', () => {
     ]);
   });
 
+  it('reads only the current namespace when no run exists', async () => {
+    redis.get.mockResolvedValueOnce(null);
+    expect(await getRun(date, userId)).toEqual(emptyRun());
+    expect(redis.get).toHaveBeenCalledExactlyOnceWith(
+      `daily-v1:run:${date}:easy:${userId}`
+    );
+    expect(redis.hSet).not.toHaveBeenCalled();
+  });
+
   it('does not write a run if its cleanup indexes abort', async () => {
     redis.exec.mockResolvedValueOnce(null);
     await expect(saveRun(date, userId, emptyRun())).rejects.toThrow('aborted');
