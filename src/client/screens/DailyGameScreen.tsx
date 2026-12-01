@@ -45,7 +45,10 @@ import { AppDialog } from '../components/AppDialog';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { Leaderboard } from '../components/Leaderboard';
 import { UndoIcon, RestartIcon } from '../components/icons';
-import { formatAnnouncement } from '../components/game-event-announcement';
+import {
+  formatAnnouncement,
+  formatBankedWindow,
+} from '../components/game-event-announcement';
 import { formatInteractionFailure } from '../components/interaction-failure';
 import { translator } from '../components/i18n-types';
 import { useInteractionAnimation } from '../presentation/useInteractionAnimation';
@@ -162,6 +165,7 @@ function DailySession({
   );
   const [saveError, setSaveError] = useState('');
   const [announcement, setAnnouncement] = useState('');
+  const [bankedWindow, setBankedWindow] = useState('');
   const [confirmRestart, setConfirmRestart] = useState(false);
   const [resultOpen, setResultOpen] = useState(false);
   const [sharingResult, setSharingResult] = useState(false);
@@ -170,8 +174,11 @@ function DailySession({
 
   const animation = useInteractionAnimation({
     reducedMotion,
-    onSettled: (event) =>
-      setAnnouncement(formatAnnouncement(translator(t), event)),
+    onSettled: (event) => {
+      const translate = translator(t);
+      setAnnouncement(formatAnnouncement(translate, event));
+      setBankedWindow(formatBankedWindow(translate, event));
+    },
   });
   const refreshOnFocus = useEffectEvent(() => {
     if (!savingRef.current && !animation.busyRef.current && !game.loading)
@@ -242,6 +249,7 @@ function DailySession({
       id === `walk:${present.position}`
     )
       return;
+    setBankedWindow('');
     const preview = interact(level, present, id);
     if (!preview.ok) {
       setFailureReason(preview.reason);
@@ -287,6 +295,7 @@ function DailySession({
     animation.cancel();
     if (ok) {
       setBlocked(0);
+      setBankedWindow('');
       setAnnouncement(t('announce.undo'));
       setResultOpen(false);
     }
@@ -302,6 +311,7 @@ function DailySession({
     animation.cancel();
     if (ok) {
       setBlocked(0);
+      setBankedWindow('');
       setAnnouncement(t('announce.restart'));
       setResultOpen(false);
     }
@@ -470,7 +480,7 @@ function DailySession({
                   ? t('ui.verifyError')
                   : finalizing
                     ? t('ui.verifyingResult')
-                    : '')}
+                    : bankedWindow)}
         </p>
         {completion.failed && (
           <button

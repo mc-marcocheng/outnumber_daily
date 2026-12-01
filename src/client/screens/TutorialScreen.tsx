@@ -30,7 +30,6 @@ import { useMediaQuery } from '../app/useMediaQuery';
 import { interact } from '../../shared/game/engine';
 import { AppDialog } from '../components/AppDialog';
 import { RoutePlayback } from '../tutorials/RoutePlayback';
-import { ruleDemos } from '../tutorials/rule-demos';
 import { playSoundEffect, unlockSoundEffects } from '../app/sound-effects';
 import { formatInteractionFailure } from '../components/interaction-failure';
 import { translator } from '../components/i18n-types';
@@ -49,18 +48,12 @@ const practiceTiles: Record<string, readonly [kind: string, sign?: string]> = {
   blocked: ['boss'],
 };
 
-const guidedRules = [
-  'player',
-  'walking',
-  'addition',
-  'multiply',
-  'set',
-  'combat',
-  'window',
-  'bank',
-  null,
-  'boss',
-];
+const guidedTargets = guidedActions.map((action) => {
+  if (action.startsWith('walk:')) return Number(action.slice(5));
+  const tile = guidedLevel.tiles.find(({ id }) => id === action);
+  if (!tile) throw new Error(`Unknown guided tutorial action: ${action}`);
+  return tile.cell;
+});
 const RULE_STORAGE_KEY = 'outnumber-tutorial-rules-v1';
 const PROGRESS_STORAGE_KEY = 'outnumber-tutorial-progress-v1';
 const GUIDED_STOP = 'guided';
@@ -143,17 +136,10 @@ export function TutorialScreen({
     ? restoreSession(guidedLevel, guidedActions.slice(0, page)).present
     : session.present;
   const selectedPage = guidedPages[page]!;
-  const rule = guided
-    ? guidedRules[page]
-    : lesson?.id === 'blocked'
-      ? 'walking'
-      : lesson?.id;
+  const guidedTarget = guided ? guidedTargets[page] : undefined;
+  const rule = lesson?.id === 'blocked' ? 'walking' : lesson?.id;
   const showRule = rule && !seenRules.includes(rule) && !animation.animating;
-  const ruleDemo = rule ? ruleDemos[rule] : undefined;
   const lessonTitle = lesson && t(`tutorial.lesson.${lesson.id}.title`);
-  const ruleTitle = guided
-    ? t(`tutorial.guided.page.${page}.title`)
-    : (lessonTitle ?? '');
   const nextStop = guidedCompleted
     ? lessons.findIndex(({ id }) => !completed.includes(id)) + 1 || null
     : 0;
@@ -367,7 +353,7 @@ export function TutorialScreen({
           </div>
           <PlayerStatus level={level} state={state} />
           <div
-            className={`tutorial-board ${guided ? 'tutorial-board--guided' : ''} ${blocked ? `is-blocked is-blocked--${blocked % 2}` : ''}`}
+            className={`tutorial-board ${guided ? 'tutorial-board--guided' : ''} ${guided && page === 0 ? 'tutorial-board--first-step' : ''} ${blocked ? `is-blocked is-blocked--${blocked % 2}` : ''}`}
             key={active}
           >
             <BoardStage
@@ -376,12 +362,24 @@ export function TutorialScreen({
               presentation={animation.presentation}
               selectedId={null}
               selectionPath={null}
-              focusCells={guided ? selectedPage.focusCells : undefined}
+              focusCells={
+                guidedTarget === undefined
+                  ? guided
+                    ? selectedPage.focusCells
+                    : undefined
+                  : [...selectedPage.focusCells, guidedTarget]
+              }
+              onlyCell={guidedTarget}
               disabled={
-                guided || animation.animating || state.phase !== 'playing'
+                (guided && guidedTarget === undefined) ||
+                animation.animating ||
+                state.phase !== 'playing'
               }
               flashTileId={animation.flashTileId}
-              onSelect={play}
+              onSelect={(action) => {
+                if (!guided) play(action);
+                else if (action === guidedActions[page]) nextPage();
+              }}
               onClearSelection={() => {}}
               avatarUrl={avatarUrl}
               boardLabel={
@@ -404,34 +402,32 @@ export function TutorialScreen({
                     : announcement}
             </p>
           </div>
-          {showRule && rule && (
+          {showRule && lesson && (
             <AppDialog
               open
-              title={ruleTitle}
+              title={lessonTitle ?? ''}
               describedBy="tutorial-rule-copy"
               className="tutorial-rule-card"
               onCloseAutoFocus={(event) => {
-                if (!ruleReturn.current) return;
+                const target = ruleReturn.current;
+                if (!target) return;
                 event.preventDefault();
-                ruleReturn.current.focus();
+                target.focus();
               }}
             >
-              {ruleDemo && (
-                <div className="tutorial-rule-demo">
-                  <RoutePlayback
-                    key={rule}
-                    {...ruleDemo}
-                    avatarUrl={avatarUrl}
-                    boardLabel={ruleTitle}
-                    compact
-                    loop
-                  />
-                </div>
-              )}
+              <div className="tutorial-rule-demo">
+                <RoutePlayback
+                  key={lesson.id}
+                  level={lesson.level}
+                  solution={lesson.solution}
+                  avatarUrl={avatarUrl}
+                  boardLabel={lessonTitle}
+                  compact
+                  loop
+                />
+              </div>
               <p id="tutorial-rule-copy">
-                {guided
-                  ? t(`tutorial.guided.page.${page}.text`)
-                  : lesson && t(`tutorial.lesson.${lesson.id}.description`)}
+                {t(`tutorial.lesson.${lesson.id}.description`)}
               </p>
               <button
                 type="button"
@@ -502,8 +498,7 @@ export function TutorialScreen({
                 </button>
                 <button
                   className="toolbar-button action-highlight"
-                  ref={ruleReturn}
-                  disabled={animation.animating}
+                  disabled={page === 0 || animation.animating}
                   onClick={nextPage}
                 >
                   <ArrowRight />

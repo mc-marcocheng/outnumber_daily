@@ -58,8 +58,12 @@
   cursor: pointer;
 }
 
+.tile--enemy {
+  border-radius: 30%;
+}
+
 .tile--boss {
-  border: 3px double var(--color-boss-edge);
+  border: 4px double var(--color-boss-edge);
   background: var(--color-boss);
 }
 
@@ -105,26 +109,6 @@
 /* Reduced-motion outcome feedback: a brief static outline. */
 .tile--flash {
   box-shadow: inset 0 0 0 3px var(--color-focus);
-}
-
-.tile--unreachable {
-  filter: saturate(0.45);
-  opacity: 0.75;
-}
-
-/*
- * Non-color reachability cue. Saturation reduction is invisible in the
- * high-contrast theme (pure black/white tiles), so blocked tiles also
- * carry a dashed inset outline.
- */
-.tile--unreachable::after {
-  content: '';
-  position: absolute;
-  inset: 4px;
-  border: 1px dashed var(--color-ink-soft);
-  border-radius: inherit;
-  opacity: 0.6;
-  pointer-events: none;
 }
 
 .tile:disabled {

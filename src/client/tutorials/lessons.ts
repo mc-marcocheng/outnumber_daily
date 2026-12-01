@@ -134,7 +134,7 @@ const practiceLessons: readonly Lesson[] = [
   lesson(
     'bank',
     'Bank a life',
-    'The window accepts only 6 or 7, but +6 makes you 9. Bank your starting 3 into the window enemy first: it grows to 8 and now accepts 9 or 10. Return home, take +6, and absorb it.',
+    'Bank your starting 3 into the enemy first. Both ends of its window rise by the 3 you banked: 6–7 becomes 9–10. Back at the start, take +6 to reach 9 and absorb it.',
     3n,
     [
       { id: 'window', kind: 'enemy', cell: 8, value: 5n, maxSurplus: 2n },
@@ -212,12 +212,12 @@ export const guidedLevel: Level = {
     { id: 'enemy', kind: 'enemy', cell: 4, value: 3n },
     { id: 'window', kind: 'enemy', cell: 5, value: 5n, maxSurplus: 3n },
     { id: 'boss', kind: 'boss', cell: 6, value: 20n },
-    { id: 'reserve', kind: 'add', cell: 14, amount: 40n },
+    { id: 'reserve', kind: 'add', cell: 15, amount: 40n },
   ],
 };
 
 export const guidedActions = [
-  'walk:7',
+  'walk:14',
   'add',
   'multiply',
   'set',
@@ -231,62 +231,52 @@ export const guidedActions = [
 export const guidedPages = [
   {
     title: 'You',
-    focusCells: [0],
-    text: 'The portrait is you. Tap empty floor to walk; tap an object to walk to it and interact. Only travelled squares count as steps.',
-    cell: 0,
+    focusCells: [],
+    text: 'The portrait is you. Tap the highlighted floor two squares away. You can also tap a reachable tile to walk there and use it.',
   },
   {
     title: 'Walk around objects',
-    focusCells: [7, 1],
-    text: 'One square walked, one step. The + tile blocks the corridor to the right; objects cannot be crossed until consumed.',
-    cell: 7,
+    focusCells: [14],
+    text: 'You walked two squares in one tap. Walls and unused tiles block the route. Every square you walk counts as one step.',
   },
   {
     title: 'Add',
     focusCells: [1, 2],
-    text: '+2 turns 3 into 5. Arithmetic tiles disappear after one use, leaving open floor.',
-    cell: 1,
+    text: '+2 adds 2 without a fight, turning 3 into 5. A plain number marks an enemy: you must be larger to absorb it.',
   },
   {
     title: 'Multiply',
     focusCells: [2, 3],
     text: 'Multiply by 2: 5 becomes 10. Changing the order of arithmetic changes the result.',
-    cell: 2,
   },
   {
     title: 'Set',
     focusCells: [3, 5],
     text: '=4 replaces 10 with 4. A smaller number can help with narrow absorption windows.',
-    cell: 3,
   },
   {
     title: 'Absorb',
     focusCells: [4, 5],
     text: '4 is strictly larger than 3, so you absorb the enemy and become 7. A tie would lose.',
-    cell: 4,
   },
   {
     title: 'Hit the window',
     focusCells: [5, 6],
     text: 'This enemy accepts player values 6 to 8. Your 7 is in range: absorb 5 and become 12. Too large also loses.',
-    cell: 5,
   },
   {
     title: 'Bank and respawn',
-    focusCells: [0, 6, 14],
-    text: '12 cannot beat 20. The boss grows to 32, a heart is spent, and you return home as 3. Other changes remain. With no hearts, a defeat ends the run.',
-    cell: 6,
+    focusCells: [0, 6],
+    text: '12 cannot beat 20. You bank 12, raising the boss to 32, and spend a heart to return to the start as 3. For a windowed enemy, the banked number also raises both ends of its window. Other changes remain. With no hearts, a defeat ends the run.',
   },
   {
     title: 'Build again',
-    focusCells: [14, 6],
+    focusCells: [15, 6],
     text: 'The reserve +40 makes you 43. The corridor remains clear and the boss still holds your deposited 12.',
-    cell: 14,
   },
   {
     title: 'Outnumber the boss',
     focusCells: [6],
     text: '43 beats 32: you win. Undo restores a turn and refunds its steps. Restart resets the puzzle. Daily hints give clues from the starting position. Try the practice puzzles next.',
-    cell: 6,
   },
 ];

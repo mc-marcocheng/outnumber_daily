@@ -103,6 +103,8 @@ export const zhHans: Messages = {
   'announce.add': '相加后，数值变为 {{value}}。',
   'announce.multiply': '相乘后，数值变为 {{value}}。',
   'announce.set': '数值改为 {{value}}。',
+  'announce.bankedWindow':
+    '存入 {{banked}} 后，吸收范围的上下限各增加了 {{banked}}，变为 {{min}}–{{max}}。',
   'announce.respawn':
     '攻击失败，敌人变为 {{enemy}}。你以数值 {{value}} 回到起点。',
   'announce.loss': '挑战失败，这一局结束了。',

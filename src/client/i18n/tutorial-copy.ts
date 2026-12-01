@@ -52,7 +52,7 @@ export const tutorialCopy: Record<AppLocale, Record<string, string>> = {
       'The badge shows the values that can absorb this enemy. Values below or above that range lose. Aim for 7 here.',
     'tutorial.lesson.bank.title': 'Bank a life',
     'tutorial.lesson.bank.description':
-      'The window accepts only 6 or 7, but +6 makes you 9. Bank your starting 3 into the window enemy first: it grows to 8 and now accepts 9 or 10. Return home, take +6, and absorb it.',
+      'Bank your starting 3 into the enemy first. Both ends of its window rise by the 3 you banked: 6–7 becomes 9–10. Back at the start, take +6 to reach 9 and absorb it.',
     'tutorial.lesson.undo.title': 'Save the multiplier',
     'tutorial.lesson.undo.description':
       'The multiplier works once. Grow by absorbing the small enemy before using it. If you multiply too early, Undo restores the tile and refunds your steps.',
@@ -61,13 +61,13 @@ export const tutorialCopy: Record<AppLocale, Record<string, string>> = {
       'Try the boss or empty far-right cell first: the + tile blocks the only route. Use it to open the corridor. A blocked click costs nothing.',
     'tutorial.guided.page.0.title': 'You',
     'tutorial.guided.page.0.text':
-      'The portrait is you. Tap empty floor to walk; tap an object to walk to it and interact. Only travelled squares count as steps.',
+      'The portrait is you. Tap the highlighted floor two squares away. You can also tap a reachable tile to walk there and use it.',
     'tutorial.guided.page.1.title': 'Walk around objects',
     'tutorial.guided.page.1.text':
-      'One square walked, one step. The + tile blocks the corridor to the right; objects cannot be crossed until consumed.',
+      'You walked two squares in one tap. Walls and unused tiles block the route. Every square you walk counts as one step.',
     'tutorial.guided.page.2.title': 'Add',
     'tutorial.guided.page.2.text':
-      '+2 turns 3 into 5. Arithmetic tiles disappear after one use, leaving open floor.',
+      '+2 adds 2 without a fight, turning 3 into 5. A plain number marks an enemy: you must be larger to absorb it.',
     'tutorial.guided.page.3.title': 'Multiply',
     'tutorial.guided.page.3.text':
       'Multiply by 2: 5 becomes 10. Changing the order of arithmetic changes the result.',
@@ -82,7 +82,7 @@ export const tutorialCopy: Record<AppLocale, Record<string, string>> = {
       'This enemy accepts player values 6 to 8. Your 7 is in range: absorb 5 and become 12. Too large also loses.',
     'tutorial.guided.page.7.title': 'Bank and respawn',
     'tutorial.guided.page.7.text':
-      '12 cannot beat 20. The boss grows to 32, a heart is spent, and you return home as 3. Other changes remain. With no hearts, a defeat ends the run.',
+      '12 cannot beat 20. You bank 12, raising the boss to 32, and spend a heart to return to the start as 3. For a windowed enemy, the banked number also raises both ends of its window. Other changes remain. With no hearts, a defeat ends the run.',
     'tutorial.guided.page.8.title': 'Build again',
     'tutorial.guided.page.8.text':
       'The reserve +40 makes you 43. The corridor remains clear and the boss still holds your deposited 12.',
@@ -142,7 +142,7 @@ export const tutorialCopy: Record<AppLocale, Record<string, string>> = {
       'バッジは、この敵を吸収できる数の範囲を示します。範囲より小さくても大きくても負けます。ここでは7を目指しましょう。',
     'tutorial.lesson.bank.title': 'ハートを使って数を預ける',
     'tutorial.lesson.bank.description':
-      'この敵を吸収できるのは6か7ですが、+6 を使うと9になります。まず初期値の3で敵に挑み、数を預けましょう。敵は8になり、9か10で吸収できるようになります。スタート地点に戻ったら +6 を取り、敵を吸収しましょう。',
+      'まず初期値の3を敵に預けましょう。吸収範囲の下限と上限がそれぞれ3上がり、6〜7から9〜10になります。スタート地点に戻ったら +6 を取って9になり、敵を吸収しましょう。',
     'tutorial.lesson.undo.title': '掛け算は後に',
     'tutorial.lesson.undo.description':
       '掛け算タイルは一度しか使えません。先に小さな敵を吸収して数を増やしましょう。早く掛けすぎたら、「元に戻す」でタイルも歩数も元に戻せます。',
@@ -151,13 +151,13 @@ export const tutorialCopy: Record<AppLocale, Record<string, string>> = {
       'まずボスか右端の空きマスをタップしてみましょう。+ タイルが唯一の道をふさいでいます。使うと通路が開きます。道がふさがれているときのタップでは歩数は増えません。',
     'tutorial.guided.page.0.title': 'あなた',
     'tutorial.guided.page.0.text':
-      'この顔があなたです。空いているマスをタップすると移動します。タイルや敵をタップすると、そこまで進んで使うか戦います。歩数に数えるのは、実際に進んだマスだけです。',
+      'この顔があなたです。2マス先の光っている床をタップしましょう。たどり着けるタイルをタップすれば、そこまで進んで使えます。',
     'tutorial.guided.page.1.title': 'タイルをよけて進む',
     'tutorial.guided.page.1.text':
-      '1マス進むと1歩です。+タイルが右の通路をふさいでいます。タイルは使って消すまで通り抜けられません。',
+      '1回のタップで2マス進みました。壁や未使用のタイルは通り抜けられません。1マス進むごとに1歩と数えます。',
     'tutorial.guided.page.2.title': '足す',
     'tutorial.guided.page.2.text':
-      '+2で3が5になります。計算のタイルは1回使うと消え、通れるようになります。',
+      '+2は戦わずに2を足し、3を5にします。記号のない数字は敵です。敵より大きい数でないと吸収できません。',
     'tutorial.guided.page.3.title': '掛ける',
     'tutorial.guided.page.3.text':
       '2を掛けると5が10になります。計算の順番を変えると結果も変わります。',
@@ -172,7 +172,7 @@ export const tutorialCopy: Record<AppLocale, Record<string, string>> = {
       'この敵は6から8で吸収できます。あなたの7は範囲内です。5を吸収して12になります。大きすぎても負けます。',
     'tutorial.guided.page.7.title': '数を預けて再出発',
     'tutorial.guided.page.7.text':
-      '12では20に勝てません。ボスは32になり、ハートを1つ使って、あなたは3でスタート地点に戻ります。ほかの変化はそのまま残ります。ハートがなければ、負けた時点でプレイ終了です。',
+      '12では20に勝てません。12を預けるとボスは32になり、ハートを1つ使って、あなたは3でスタート地点に戻ります。吸収範囲のある敵なら、下限と上限も預けた数だけ上がります。ほかの変化はそのまま残ります。ハートがなければ、負けた時点でプレイ終了です。',
     'tutorial.guided.page.8.title': 'もう一度強くなる',
     'tutorial.guided.page.8.text':
       '残しておいた +40 で43になります。通路は開いたままで、ボスには預けた12が残っています。',
@@ -231,7 +231,7 @@ export const tutorialCopy: Record<AppLocale, Record<string, string>> = {
       '标记显示了能吸收这个敌人的数值范围。低于或高于范围都会失败。这里要达到7。',
     'tutorial.lesson.bank.title': '用一颗心存入数值',
     'tutorial.lesson.bank.description':
-      '这个敌人只能被6或7吸收，但 +6 会让你变成9。先用初始数值3挑战它，把3存进去：它会变成8，此时9或10就能吸收它。回到起点，拿取 +6，再吸收它。',
+      '先将初始数值3存入敌人。吸收范围的上下限各增加3，从6–7变成9–10。回到起点后，拿取 +6 变成9，再吸收敌人。',
     'tutorial.lesson.undo.title': '留着乘法方块',
     'tutorial.lesson.undo.description':
       '乘法方块只能用一次。先吸收小敌人，增加数值后再用。如果乘得太早，撤销可以恢复方块并退还步数。',
@@ -240,13 +240,13 @@ export const tutorialCopy: Record<AppLocale, Record<string, string>> = {
       '先试着点击首领或最右侧的空格：+ 方块挡住了唯一的路。使用它就能打通走廊。点击被挡住的目标不会消耗步数。',
     'tutorial.guided.page.0.title': '你',
     'tutorial.guided.page.0.text':
-      '头像代表你。点击空地可以移动；点击方块或敌人，会走过去使用它或和它战斗。只有实际走过的格子才计入步数。',
+      '头像代表你。点击两格外高亮的空地。也可以直接点击能到达的方块，走过去使用它。',
     'tutorial.guided.page.1.title': '绕过物体',
     'tutorial.guided.page.1.text':
-      '每走一格算一步。+ 方块挡住了右侧走廊；物体用掉之前不能穿过。',
+      '点一次就走了两格。墙和未使用的方块会挡路。每走一格算一步。',
     'tutorial.guided.page.2.title': '加法',
     'tutorial.guided.page.2.text':
-      '+2 让3变成5。运算方块用过一次就会消失，留下可通行的空地。',
+      '+2 不用战斗就能加2，让3变成5。没有运算符号的数字代表敌人，你的数值必须比它大才能吸收它。',
     'tutorial.guided.page.3.title': '乘法',
     'tutorial.guided.page.3.text': '乘以2：5变成10。改变运算顺序会改变结果。',
     'tutorial.guided.page.4.title': '赋值',
@@ -260,7 +260,7 @@ export const tutorialCopy: Record<AppLocale, Record<string, string>> = {
       '这个敌人能被6到8吸收。你的7在范围内：吸收5后变成12。数值太大也会失败。',
     'tutorial.guided.page.7.title': '存入数值并重生',
     'tutorial.guided.page.7.text':
-      '12打不过20。首领变成32，你消耗一颗心，以数值3回到起点。其他变化保留。没有爱心时，失败会结束本次挑战。',
+      '12打不过20。你存入12，首领变成32。你消耗一颗心，以数值3回到起点。如果敌人有吸收范围，范围的上下限也会各增加存入的数值。其他变化保留。没有爱心时，失败会结束本次挑战。',
     'tutorial.guided.page.8.title': '重新积累',
     'tutorial.guided.page.8.text':
       '预留的 +40 让你变成43。走廊仍然畅通，首领也仍保留着你存入的12。',
@@ -319,7 +319,7 @@ export const tutorialCopy: Record<AppLocale, Record<string, string>> = {
       '標記顯示了能吸收這個敵人的數值範圍。低於或高於範圍都會失敗。這裡要達到7。',
     'tutorial.lesson.bank.title': '用一顆心存入數值',
     'tutorial.lesson.bank.description':
-      '這個敵人只能被6或7吸收，但 +6 會讓你變成9。先用初始數值3挑戰它，把3存進去：它會變成8，此時9或10就能吸收它。回到起點，取得 +6，再吸收它。',
+      '先將初始數值3存入敵人。吸收範圍的上下限各增加3，從6–7變成9–10。回到起點後，取得 +6 變成9，再吸收敵人。',
     'tutorial.lesson.undo.title': '留著乘法方塊',
     'tutorial.lesson.undo.description':
       '乘法方塊只能用一次。先吸收小敵人，增加數值後再用。如果乘得太早，復原可以恢復方塊並退還步數。',
@@ -328,13 +328,13 @@ export const tutorialCopy: Record<AppLocale, Record<string, string>> = {
       '先試著點選首領或最右側的空格：+ 方塊擋住了唯一的路。使用它就能打通走廊。點選被擋住的目標不會消耗步數。',
     'tutorial.guided.page.0.title': '你',
     'tutorial.guided.page.0.text':
-      '頭像代表你。點選空地可以移動；點選方塊或敵人，會走過去使用它或和它戰鬥。只有實際走過的格子才計入步數。',
+      '頭像代表你。點選兩格外高亮的空地。也可以直接點選能到達的方塊，走過去使用它。',
     'tutorial.guided.page.1.title': '繞過物體',
     'tutorial.guided.page.1.text':
-      '每走一格算一步。+ 方塊擋住了右側走廊；物體用掉之前不能穿過。',
+      '點一次就走了兩格。牆和未使用的方塊會擋路。每走一格算一步。',
     'tutorial.guided.page.2.title': '加法',
     'tutorial.guided.page.2.text':
-      '+2 讓3變成5。運算方塊用過一次就會消失，留下可通行的空地。',
+      '+2 不用戰鬥就能加2，讓3變成5。沒有運算符號的數字代表敵人，你的數值必須比它大才能吸收它。',
     'tutorial.guided.page.3.title': '乘法',
     'tutorial.guided.page.3.text': '乘以2：5變成10。改變運算順序會改變結果。',
     'tutorial.guided.page.4.title': '設值',
@@ -348,7 +348,7 @@ export const tutorialCopy: Record<AppLocale, Record<string, string>> = {
       '這個敵人能被6到8吸收。你的7在範圍內：吸收5後變成12。數值太大也會失敗。',
     'tutorial.guided.page.7.title': '存入數值並重生',
     'tutorial.guided.page.7.text':
-      '12打不過20。首領變成32，你消耗一顆心，以數值3回到起點。其他變化保留。沒有愛心時，失敗會結束本次挑戰。',
+      '12打不過20。你存入12，首領變成32。你消耗一顆心，以數值3回到起點。如果敵人有吸收範圍，範圍的上下限也會各增加存入的數值。其他變化保留。沒有愛心時，失敗會結束本次挑戰。',
     'tutorial.guided.page.8.title': '重新累積',
     'tutorial.guided.page.8.text':
       '預留的 +40 讓你變成43。走廊仍然暢通，首領也仍保留著你存入的12。',

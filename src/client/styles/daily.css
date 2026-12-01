@@ -1004,8 +1004,27 @@
 .tutorial-board--guided .cell--tutorial-focus.tile {
   filter: none;
 }
-.tutorial-board--guided .cell--tutorial-focus.tile--unreachable {
+.tutorial-board--first-step .cell:has(.player) {
   opacity: 1;
+}
+.tutorial-board--guided .cell--tutorial-focus:enabled {
+  box-shadow: inset 0 0 0 5px var(--color-focus);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduced'])
+    .tutorial-board--guided
+    .cell--tutorial-focus:enabled {
+    animation: tutorial-destination-pulse 1.4s ease-in-out infinite;
+  }
+}
+@keyframes tutorial-destination-pulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 0 var(--color-focus);
+  }
+  50% {
+    box-shadow: inset 0 0 0 6px var(--color-focus);
+  }
 }
 .tutorial-controls {
   display: flex;

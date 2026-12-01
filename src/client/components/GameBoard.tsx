@@ -14,6 +14,7 @@ type Props = {
   selectedId: string | null;
   path: readonly Cell[] | null;
   focusCells?: readonly Cell[];
+  onlyCell?: Cell;
   cellSize: number;
   disabled: boolean;
   hidePlayer: boolean;
@@ -102,6 +103,7 @@ export function GameBoard({
   selectedId,
   path,
   focusCells,
+  onlyCell,
   cellSize,
   disabled,
   hidePlayer,
@@ -154,6 +156,8 @@ export function GameBoard({
         [...row].map((terrain, x) => {
           const cell = y * level.width + x;
           const tile = byCell.get(cell);
+          const cellDisabled =
+            disabled || (onlyCell !== undefined && cell !== onlyCell);
 
           if (terrain === '#') {
             return (
@@ -175,7 +179,6 @@ export function GameBoard({
                   `tile--${tile.kind}`,
                   focused.has(cell) ? 'cell--tutorial-focus' : '',
                   pathCells.has(cell) ? 'cell--path' : '',
-                  canReach ? '' : 'tile--unreachable',
                   selectedId === tile.id ? 'tile--selected' : '',
                   flashTileId === tile.id ? 'tile--flash' : '',
                 ].join(' ')}
@@ -185,7 +188,7 @@ export function GameBoard({
                   canReach ? t('game.reachable') : t('game.blockedTile'),
                 ].join(', ')}
                 aria-pressed={selectedId === tile.id}
-                disabled={disabled}
+                disabled={cellDisabled}
                 title={
                   canReach
                     ? t('ui.targetSteps', {
@@ -195,7 +198,7 @@ export function GameBoard({
                           0
                         ),
                       })
-                    : t('game.blockedTile')
+                    : undefined
                 }
                 onPointerEnter={(event) => {
                   if (event.pointerType === 'mouse') setPreviewId(tile.id);
@@ -239,7 +242,7 @@ export function GameBoard({
             <button
               key={cell}
               type="button"
-              disabled={disabled || state.phase !== 'playing'}
+              disabled={cellDisabled || state.phase !== 'playing'}
               aria-label={t('ui.moveToCell', { row: y + 1, column: x + 1 })}
               onClick={() => onSelect(`walk:${cell}`)}
               className={[

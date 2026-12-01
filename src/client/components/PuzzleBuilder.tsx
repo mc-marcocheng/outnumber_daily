@@ -50,6 +50,9 @@ import {
 } from '../app/puzzle-editor';
 import { CommunityRequestError, communityRequest } from '../app/community-api';
 import { GameBoard } from './GameBoard';
+import { CrownIcon, HomeIcon } from './icons';
+import { NumberLabel } from './NumberLabel';
+import { PlayerToken } from './PlayerToken';
 import { DifficultySelector } from './DifficultySelector';
 import { AppDialog } from './AppDialog';
 import { useTranslation } from 'react-i18next';
@@ -235,6 +238,11 @@ export function PuzzleBuilder({
     24,
     Math.min(58, Math.floor((width - 40 - (level.width - 1) * 6) / level.width))
   );
+  const gridStyle = {
+    '--cell': `${cellSize}px`,
+    gridTemplateColumns: `repeat(${level.width}, minmax(0, 1fr))`,
+    maxWidth: level.width * cellSize + (level.width - 1) * 6,
+  };
   const numericTool = !['floor', 'wall', 'start'].includes(tool);
   const canSubmit =
     signedIn &&
@@ -493,6 +501,7 @@ export function PuzzleBuilder({
                   <button
                     type="button"
                     key={id}
+                    data-tool={id}
                     aria-label={t(label)}
                     title={t(label)}
                     aria-pressed={tool === id}
@@ -620,10 +629,7 @@ export function PuzzleBuilder({
                   className="builder-grid"
                   role="group"
                   aria-label={t('Editable puzzle board')}
-                  style={{
-                    gridTemplateColumns: `repeat(${level.width}, minmax(0, 1fr))`,
-                    maxWidth: level.width * cellSize + (level.width - 1) * 6,
-                  }}
+                  style={gridStyle}
                 >
                   {level.terrain.flatMap((row, rowIndex) =>
                     [...row].map((terrain, column) => {
@@ -639,11 +645,11 @@ export function PuzzleBuilder({
                         tile?.kind === 'add'
                           ? '+'
                           : tile?.kind === 'subtract'
-                            ? '-'
+                            ? '−'
                             : tile?.kind === 'multiply'
-                              ? 'x'
+                              ? '×'
                               : tile?.kind === 'divide'
-                                ? '/'
+                                ? '÷'
                                 : tile?.kind === 'set'
                                   ? '='
                                   : '';
@@ -652,20 +658,34 @@ export function PuzzleBuilder({
                         : tile
                           ? `${prefix}${'value' in tile ? tile.value : tile.amount}`
                           : '';
+                      const maxSurplus =
+                        tile?.kind === 'enemy' ? tile.maxSurplus : undefined;
                       return (
                         <button
                           type="button"
                           key={cell}
-                          className={`builder-cell builder-cell--${kind}`}
+                          className={`builder-cell cell ${
+                            kind === 'start' || kind === 'floor'
+                              ? 'cell--floor'
+                              : kind === 'wall'
+                                ? 'cell--wall'
+                                : `tile tile--${kind}`
+                          }`}
                           aria-label={t(
                             'Row {{row}}, column {{column}}: {{kind}}{{value}}',
                             {
                               row: rowIndex + 1,
                               column: column + 1,
-                              kind: t(`tileKind.${kind}`, {
-                                defaultValue: kind,
-                              }),
-                              value: text ? ` ${text}` : '',
+                              kind: maxSurplus
+                                ? t('Window enemy')
+                                : t(`tileKind.${kind}`, {
+                                    defaultValue: kind,
+                                  }),
+                              value: maxSurplus
+                                ? ` ${text} (+${maxSurplus})`
+                                : text
+                                  ? ` ${text}`
+                                  : '',
                             }
                           )}
                           onClick={() =>
@@ -683,16 +703,37 @@ export function PuzzleBuilder({
                           }
                         >
                           {isStart ? (
-                            <Home size={13} />
-                          ) : tile?.kind === 'boss' ? (
-                            <Crown size={13} />
-                          ) : tile?.kind === 'enemy' && tile.maxSurplus ? (
-                            <Scan size={13} />
+                            <>
+                              <span className="start-mark" aria-hidden="true">
+                                <HomeIcon className="icon-inline" />
+                              </span>
+                              <span className="player" aria-hidden="true">
+                                <PlayerToken
+                                  avatarUrl={null}
+                                  value={BigInt(level.startValue)}
+                                />
+                              </span>
+                            </>
+                          ) : tile && 'value' in tile ? (
+                            <>
+                              {tile.kind === 'boss' && (
+                                <span className="boss-mark" aria-hidden="true">
+                                  <CrownIcon className="icon-inline" />
+                                </span>
+                              )}
+                              {maxSurplus && (
+                                <span
+                                  className="window-badge"
+                                  aria-hidden="true"
+                                >
+                                  +{maxSurplus}
+                                </span>
+                              )}
+                              <NumberLabel value={BigInt(tile.value)} />
+                            </>
+                          ) : tile ? (
+                            <span className="number">{text}</span>
                           ) : null}
-                          <span>{text}</span>
-                          {tile?.kind === 'enemy' && tile.maxSurplus && (
-                            <small>+{tile.maxSurplus}</small>
-                          )}
                         </button>
                       );
                     })

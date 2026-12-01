@@ -34,12 +34,21 @@ const rawLevel = {
   ],
 };
 const level = compileLevel(rawLevel);
+const rawBankLevel = {
+  ...rawLevel,
+  tiles: [
+    { id: 'window', kind: 'enemy', cell: 1, value: '5', maxSurplus: '2' },
+    rawLevel.tiles[1]!,
+  ],
+};
+const bankLevel = compileLevel(rawBankLevel);
 let session = createSession(level);
 let moves = 0;
 let failMove = false;
 let failPuzzle = true;
 let failArchive = true;
 let widePuzzle = false;
+let bankPreviewPuzzle = false;
 let holdMove: Promise<void> | null = null;
 let completions = 0;
 let tutorialAvatar = false;
@@ -76,9 +85,10 @@ try {
   await page.route('**/api/**', async (route) => {
     const url = new URL(route.request().url());
     const pathname = url.pathname;
+    const activeLevel = bankPreviewPuzzle ? bankLevel : level;
     const snapshot = (currentSession = session) => ({
       state: toWireState(currentSession.present),
-      steps: replayWithSteps(level, currentSession.actions).steps,
+      steps: replayWithSteps(activeLevel, currentSession.actions).steps,
       actions: currentSession.actions.length,
     });
     if (pathname === '/api/archive') {
@@ -131,8 +141,13 @@ try {
         return route.fulfill({ status: 503, json: { message: 'Unavailable' } });
       }
       const date = url.searchParams.get('date') ?? '2026-11-14';
+      const displayedLevel = bankPreviewPuzzle
+        ? rawBankLevel
+        : widePuzzle
+          ? { ...rawLevel, width: 6, terrain: ['......', '.####.', '......'] }
+          : rawLevel;
       const puzzleSession =
-        date === '2026-11-14' ? session : createSession(level);
+        date === '2026-11-14' ? session : createSession(activeLevel);
       return route.fulfill({
         json: {
           type: 'puzzle',
@@ -144,9 +159,7 @@ try {
             medium: { completed: false, started: false, bestSteps: null },
             hard: { completed: false, started: false, bestSteps: null },
           },
-          level: widePuzzle
-            ? { ...rawLevel, width: 6, terrain: ['......', '.####.', '......'] }
-            : rawLevel,
+          level: displayedLevel,
           parActions: 2,
           parSteps: 3,
           ...snapshot(puzzleSession),
@@ -168,7 +181,7 @@ try {
       }
       if (holdMove) await holdMove;
       const outcome = commitInteraction(
-        level,
+        activeLevel,
         session,
         route.request().postDataJSON().tileId
       );
@@ -1090,48 +1103,57 @@ try {
   await screenshot('ui-tutorial-route-menu');
   const ruleDialog = page.locator('.tutorial-rule-card');
   const gotIt = ruleDialog.getByRole('button', { name: 'Got it', exact: true });
+  const guidedDestination = page.locator(
+    '.tutorial-board--guided .cell--tutorial-focus:enabled'
+  );
+  const guidedNext = page.getByRole('button', { name: 'Next', exact: true });
   await page
     .getByRole('button', { name: 'The first run Guided walkthrough' })
     .click();
-  await expect(ruleDialog).toBeVisible();
-  await expect(
-    ruleDialog.getByRole('heading', { name: 'You', exact: true })
-  ).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(ruleDialog).toBeVisible();
-  const ruleDemo = ruleDialog.locator('.tutorial-rule-demo');
-  await expect(ruleDemo.locator('.tile--add')).toHaveCount(0, {
-    timeout: 10000,
-  });
-  await expect(ruleDemo.locator('.tile--add')).toBeVisible({ timeout: 15000 });
-  await screenshot('ui-tutorial-rule-card');
-  await gotIt.click();
   await expect(ruleDialog).toHaveCount(0);
-  await expect(
-    page.getByRole('button', { name: 'Next', exact: true })
-  ).toBeFocused();
+  await expect(guidedNext).toBeVisible();
+  await expect(guidedNext).toBeDisabled();
+  await expect(page.locator('.tutorial-board .cell:has(.player)')).toHaveCSS(
+    'opacity',
+    '1'
+  );
   await expect(
     page.getByRole('heading', { name: 'You', exact: true })
   ).toBeVisible();
   const guidedBoardBounds = await page.locator('.tutorial-board').boundingBox();
   assert(guidedBoardBounds);
-  for (let index = 0; index < guidedPages.length - 1; index++) {
+  const targetCells = [14, 1, 2, 3, 4, 5, 6, 15, 6];
+  for (const [index, cell] of targetCells.entries()) {
+    await expect(guidedDestination).toHaveCount(1);
     await expect(
-      page.getByRole('button', { name: 'Next', exact: true })
-    ).toHaveClass(/action-highlight/);
-    await page.getByRole('button', { name: 'Next', exact: true }).click();
-    if (index + 1 !== 8) {
-      await expect(ruleDialog.getByRole('heading')).toHaveText(
-        guidedPages[index + 1]!.title
-      );
-      await gotIt.click();
+      page.locator('.tutorial-board .board > .cell').nth(cell)
+    ).toBeEnabled();
+    await expect(guidedDestination).toHaveCSS(
+      'animation-name',
+      'tutorial-destination-pulse'
+    );
+    if (index === 2) {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expect(guidedDestination).toHaveCSS('animation-name', 'none');
+      await expect(guidedDestination).toHaveCSS('outline-width', '3px');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await guidedNext.click();
     } else {
-      await expect(ruleDialog).toHaveCount(0);
+      await guidedDestination.click();
     }
+    await expect(
+      page.getByRole('heading', { name: guidedPages[index + 1]!.title })
+    ).toBeVisible();
+    await expect(ruleDialog).toHaveCount(0);
+    if (index + 1 === 7)
+      await expect(page.locator('.tutorial-page.is-current')).toContainText(
+        'the banked number also raises both ends of its window'
+      );
     for (const cell of guidedPages[index + 1]!.focusCells) {
-      await expect(
-        page.locator(`.board > :nth-child(${cell + 1})`)
-      ).toHaveClass(/cell--tutorial-focus/);
+      if (index !== 0)
+        await expect(
+          page.locator(`.board > :nth-child(${cell + 1})`)
+        ).toHaveClass(/cell--tutorial-focus/);
       await expect(page.locator(`.board > :nth-child(${cell + 1})`)).toHaveCSS(
         'opacity',
         '1'
@@ -1143,6 +1165,7 @@ try {
         exact: true,
       })
     ).toBeEnabled();
+    await expect(ruleDialog).toHaveCount(0);
     await expect
       .poll(
         async () => {
@@ -1161,6 +1184,7 @@ try {
   await expect(
     page.getByRole('heading', { name: 'Outnumber the boss' })
   ).toBeVisible();
+  await expect(guidedDestination).toHaveCount(0);
   await expect(
     page.getByRole('button', { name: 'Practice', exact: true })
   ).toHaveClass(/action-highlight/);
@@ -1188,8 +1212,13 @@ try {
       new RegExp(`^[^0-9]*${index + 1}$`)
     );
     await practice.click();
-    if (['undo', 'subtract', 'divide'].includes(lesson.id)) {
+    if (lesson.id !== 'blocked') {
       await expect(ruleDialog.getByRole('heading')).toHaveText(lesson.title);
+      if (index === 0) {
+        await page.keyboard.press('Escape');
+        await expect(ruleDialog).toBeVisible();
+        await screenshot('ui-tutorial-rule-card');
+      }
       await gotIt.click();
     } else {
       await expect(ruleDialog).toHaveCount(0);
@@ -1423,7 +1452,7 @@ try {
     .click();
   await expect(page.locator('.tutorial-rule-card')).toHaveCount(0);
   await expect(page.locator('.player-avatar')).toBeVisible();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await guidedDestination.click();
   await expect(
     page.getByRole('button', { name: 'Next', exact: true })
   ).toBeEnabled();
@@ -1603,7 +1632,17 @@ try {
         /cell--wall/
       );
     }
-    await expect(page.locator('.tile--boss')).toHaveClass(/tile--unreachable/);
+    await expect(page.locator('.tile--boss')).toHaveCSS(
+      'border-top-style',
+      'double'
+    );
+    await expect(page.locator('.tile--boss')).not.toHaveClass(
+      /tile--unreachable/
+    );
+    await expect(page.locator('.tile--enemy')).toHaveCSS(
+      'border-top-left-radius',
+      '30%'
+    );
     await page.locator('.tile--boss').click();
     await expect(page.locator('.board-feedback')).toHaveText(
       tutorial['tutorial.blocked']!
@@ -1622,6 +1661,24 @@ try {
     );
     await noRawKeys();
     await screenshot(`ui-tutorial-set-complete-${locale}`);
+    await page
+      .getByRole('button', { name: tutorial['tutorial.menu']! })
+      .click();
+    await page
+      .getByRole('button', {
+        name: tutorial['tutorial.lesson.bank.title']!,
+        exact: true,
+      })
+      .click();
+    await expect(localizedRule.locator('#tutorial-rule-copy')).toHaveText(
+      tutorial['tutorial.lesson.bank.description']!
+    );
+    const bankWindow = localizedRule.locator('.window-badge');
+    await expect(bankWindow).toHaveText('6\u20137');
+    await expect(bankWindow).toHaveText('9\u201310');
+    await localizedRule
+      .getByRole('button', { name: tutorial['tutorial.gotIt']!, exact: true })
+      .click();
     await page.locator('.tutorial-header > button').last().click();
     await expect(page.locator('.tutorial-screen')).toHaveCount(0);
     await page.goto(`${baseUrl}/game.html`);
@@ -1633,6 +1690,19 @@ try {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await settingsDialog.locator('.dialog-close').click();
   }
+  bankPreviewPuzzle = true;
+  session = createSession(bankLevel);
+  await page.goto(`${baseUrl}/game.html`);
+  const bankTarget = page.locator('.tile--enemy');
+  await expect(bankTarget.locator('.window-badge')).toHaveText('6\u20137');
+  await bankTarget.click();
+  await expect(bankTarget.locator('.window-badge')).toHaveText('9\u201310');
+  await expect(
+    page.getByText(
+      'Banking 3 raised both ends of the absorption range to 9\u201310.',
+      { exact: false }
+    )
+  ).toBeVisible();
   assert.deepEqual(errors, []);
   assert.deepEqual(layoutFailures, [], 'Implementation layout failures');
   console.log(

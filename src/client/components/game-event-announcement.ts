@@ -38,3 +38,21 @@ export function formatAnnouncement(
       return t('announce.loss');
   }
 }
+
+export function formatBankedWindow(
+  t: TranslationFunction,
+  event: InteractionEvent
+): string {
+  if (
+    event.kind !== 'respawn' ||
+    event.absorbMin === undefined ||
+    event.absorbMax === undefined
+  )
+    return '';
+  const banked = event.playerBefore;
+  return t('announce.bankedWindow', {
+    banked: banked.toString(),
+    min: (event.absorbMin + banked).toString(),
+    max: (event.absorbMax + banked).toString(),
+  });
+}

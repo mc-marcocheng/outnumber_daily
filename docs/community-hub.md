@@ -19,7 +19,7 @@ A moderator chooses **Create community hub highlight** from the subreddit menu. 
 
 ## Contributions
 
-Authors place tiles, edit values and play their board with the shared game engine. Editing and test-run undo are separate. Changing the board clears the test run and its assessment. Save keeps the draft on the current device. Submitted puzzles are stored in Redis and are visible only to their author and the community moderators.
+Authors place tiles, edit values and play their board with the shared game engine. The edit grid uses the game's tile shapes and colors, and the tile selection buttons use the same colors. Window enemies show their surplus in Edit and their absorption range in Test. Editing and test-run undo are separate. Changing the board clears the test run and its assessment. Save keeps the draft on the current device. Submitted puzzles are stored in Redis and are visible only to their author and the community moderators.
 
 Submission requires:
 

@@ -407,7 +407,7 @@
     background: var(--color-nav-selected);
     border-color: var(--color-floor-edge);
   }
-  .board .tile:not(:disabled):not(.tile--unreachable):hover {
+  .board .tile:not(:disabled):hover {
     outline: 2px solid var(--color-focus);
     outline-offset: -2px;
     filter: brightness(1.05);

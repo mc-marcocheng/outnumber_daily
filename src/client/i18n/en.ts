@@ -107,6 +107,8 @@ export const en = {
   'announce.add': 'Added. Value {{value}}.',
   'announce.multiply': 'Multiplied. Value {{value}}.',
   'announce.set': 'Value set to {{value}}.',
+  'announce.bankedWindow':
+    'Banking {{banked}} raised both ends of the absorption range to {{min}}–{{max}}.',
   'announce.respawn':
     'Banked. Enemy grew to {{enemy}}. Respawning with value {{value}}.',
   'announce.loss': 'Defeated. The attempt has ended.',

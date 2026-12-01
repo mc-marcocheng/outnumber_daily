@@ -108,6 +108,8 @@ export const ja: Messages = {
   'announce.add': '足して{{value}}になりました。',
   'announce.multiply': '掛けて{{value}}になりました。',
   'announce.set': '数が{{value}}に置き換わりました。',
+  'announce.bankedWindow':
+    '{{banked}}を預けたので、吸収範囲の下限と上限が{{banked}}ずつ上がり、{{min}}〜{{max}}になりました。',
   'announce.respawn':
     '攻撃に失敗しました。敵は{{enemy}}になり、{{value}}でスタートに戻ります。',
   'announce.loss': '負けました。この挑戦は終わりです。',

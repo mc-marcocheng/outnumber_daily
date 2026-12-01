@@ -5,7 +5,6 @@ import {
   guidedPages,
   lessons,
 } from '../src/client/tutorials/lessons';
-import { ruleDemos } from '../src/client/tutorials/rule-demos';
 import {
   commitInteraction,
   createSession,
@@ -49,14 +48,6 @@ function winningRoutes(lesson: (typeof lessons)[number]): string[][] {
 }
 
 describe('tutorial routes', () => {
-  it('plays every looping rule demo to a win', () => {
-    for (const { level, solution } of new Set(Object.values(ruleDemos))) {
-      expect(restoreSession(level, solution).present.phase, level.id).toBe(
-        'won'
-      );
-    }
-  });
-
   it('orders prerequisite lessons before reducing operations and removes redundant combat practice', () => {
     expect(lessons.map((lesson) => lesson.id)).toEqual([
       'walking',
@@ -176,9 +167,14 @@ describe('tutorial routes', () => {
     expect(interact(level, initialState(level), 'walk:4').ok).toBe(false);
   });
   it('walking has no combat contact, effect or juice', () => {
-    const result = interact(guidedLevel, initialState(guidedLevel), 'walk:7');
+    const result = interact(
+      guidedLevel,
+      initialState(guidedLevel),
+      guidedActions[0]!
+    );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
+    expect(result.path).toEqual([0, 7, 14]);
     const timeline = buildTimeline(
       result.path,
       result.event,

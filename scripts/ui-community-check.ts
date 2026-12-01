@@ -6,6 +6,19 @@ import { communityCopy } from '../src/client/i18n/community-copy';
 import { supportedLocales } from '../src/client/i18n/locales';
 
 const browser = await chromium.launch({ headless: true });
+
+function tileStyle(tile: Locator) {
+  return tile.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      fill: style.backgroundColor,
+      edge: style.borderTopColor,
+      border: style.borderTopStyle,
+      radius: style.borderTopLeftRadius,
+    };
+  });
+}
+
 async function checkPlayHover(button: Locator) {
   await expect
     .poll(() =>
@@ -492,10 +505,57 @@ try {
       page.getByLabel('Starting value', { exact: true })
     ).toHaveValue('12');
     await page.getByLabel('Starting value', { exact: true }).fill('10');
-    const editingCell = await page
-      .locator('.builder-cell')
-      .first()
-      .boundingBox();
+    const builder = page.locator('.puzzle-builder');
+    const palette = builder.getByRole('group', { name: 'Tile tools' });
+    const editCells = builder.locator('.builder-cell');
+    await palette.getByRole('button', { name: 'Enemy', exact: true }).click();
+    await editCells.nth(5).click();
+    const windowTool = palette.getByRole('button', {
+      name: 'Window enemy',
+      exact: true,
+    });
+    await windowTool.click();
+    await builder.getByRole('spinbutton', { name: 'Max surplus' }).fill('2');
+    await editCells.nth(6).click();
+    const editPieces = [
+      editCells.first().locator('.player'),
+      editCells.nth(5),
+      editCells.nth(6),
+      editCells.nth(3),
+    ];
+    await expect(editPieces[2]!.locator('.window-badge')).toHaveText('+2');
+    await expect(editPieces[3]!.locator('.boss-mark')).toBeVisible();
+    const editStyles = await Promise.all(editPieces.map(tileStyle));
+    for (const [index, name] of [
+      'Start',
+      'Enemy',
+      'Window enemy',
+      'Boss',
+    ].entries()) {
+      const style = await tileStyle(
+        palette.getByRole('button', { name, exact: true })
+      );
+      assert.equal(style.fill, editStyles[index]!.fill, `${name} tool fill`);
+      assert.equal(style.edge, editStyles[index]!.edge, `${name} tool edge`);
+      assert.equal(style.radius, '6px', `${name} tool keeps its button shape`);
+    }
+    await expect(windowTool).toHaveAttribute('aria-pressed', 'true');
+    await expect(windowTool.locator('svg')).toBeVisible();
+    const editingCell = await editCells.first().boundingBox();
+    await page.getByRole('radio', { name: 'Test', exact: true }).check();
+    const testBoard = builder.locator('.board');
+    const enemies = testBoard.locator('.tile--enemy');
+    const testPieces = [
+      testBoard.locator('.player'),
+      enemies.first(),
+      enemies.last(),
+      testBoard.locator('.tile--boss'),
+    ];
+    await expect(enemies.last().locator('.window-badge')).toHaveText('3–4');
+    assert.deepEqual(await Promise.all(testPieces.map(tileStyle)), editStyles);
+    await page.getByRole('radio', { name: 'Edit', exact: true }).check();
+    await page.getByRole('button', { name: 'Undo edit', exact: true }).click();
+    await page.getByRole('button', { name: 'Undo edit', exact: true }).click();
     await page.getByRole('radio', { name: 'Test', exact: true }).check();
     await expect
       .poll(async () => {
@@ -948,6 +1008,9 @@ try {
         copy['One boss, connected floor, and a winning test run.']!
       );
       await page.keyboard.press('Escape');
+      const palette = page.getByRole('group', {
+        name: copy['Tile tools']!,
+      });
       for (const tool of [
         'Floor',
         'Wall',
@@ -961,10 +1024,10 @@ try {
         'Divide',
         'Set',
       ]) {
-        await page
+        await palette
           .getByRole('button', { name: copy[tool]!, exact: true })
           .click();
-        const fit = await page.locator('.builder-palette').evaluate((palette) =>
+        const fit = await palette.evaluate((palette) =>
           [...palette.querySelectorAll('button')].map((button) => {
             const rect = button.getBoundingClientRect();
             const icon = button.querySelector('svg')!.getBoundingClientRect();
@@ -1013,7 +1076,7 @@ try {
       await expect(
         values.getByLabel(copy['Tile value']!, { exact: true })
       ).toBeVisible();
-      await page
+      await palette
         .getByRole('button', { name: copy.Start!, exact: true })
         .click();
       await expect(
@@ -1030,31 +1093,30 @@ try {
         () => document.documentElement.scrollWidth > innerWidth
       );
       assert(!overflow, `${locale} editor overflow at ${width}`);
-      await page
-        .getByRole('button', { name: copy.Settings!, exact: true })
-        .hover();
+      const settings = page
+        .locator('header')
+        .getByRole('button', { name: copy.Settings!, exact: true });
+      await settings.hover();
       await expect
         .poll(() =>
-          page
-            .getByRole('button', { name: copy.Settings!, exact: true })
-            .evaluate((button) => {
-              const style = getComputedStyle(button);
-              const probe = document.createElement('span');
-              button.append(probe);
-              probe.style.color = 'var(--color-floor-edge)';
-              const edge = getComputedStyle(probe).color;
-              probe.style.color = 'var(--color-nav-selected)';
-              const background = getComputedStyle(probe).color;
-              probe.style.color = 'var(--color-accent)';
-              const accent = getComputedStyle(probe).color;
-              probe.remove();
-              return (
-                style.borderRadius === '50%' &&
-                style.borderTopColor === edge &&
-                style.backgroundColor === background &&
-                style.color === accent
-              );
-            })
+          settings.evaluate((button) => {
+            const style = getComputedStyle(button);
+            const probe = document.createElement('span');
+            button.append(probe);
+            probe.style.color = 'var(--color-floor-edge)';
+            const edge = getComputedStyle(probe).color;
+            probe.style.color = 'var(--color-nav-selected)';
+            const background = getComputedStyle(probe).color;
+            probe.style.color = 'var(--color-accent)';
+            const accent = getComputedStyle(probe).color;
+            probe.remove();
+            return (
+              style.borderRadius === '50%' &&
+              style.borderTopColor === edge &&
+              style.backgroundColor === background &&
+              style.color === accent
+            );
+          })
         )
         .toBe(true);
       await page.setViewportSize({ width, height: 256 });

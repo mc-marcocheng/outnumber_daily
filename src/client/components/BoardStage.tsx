@@ -13,6 +13,7 @@ type Props = {
   selectedId: string | null;
   selectionPath: readonly Cell[] | null;
   focusCells?: readonly Cell[];
+  onlyCell?: Cell;
   disabled: boolean;
   flashTileId: string | null;
   onSelect: (id: string) => void;
@@ -36,6 +37,7 @@ export function BoardStage({
   selectedId,
   selectionPath,
   focusCells,
+  onlyCell,
   disabled,
   flashTileId,
   onSelect,
@@ -134,6 +136,7 @@ export function BoardStage({
       >
         <GameBoard
           focusCells={focusCells}
+          onlyCell={onlyCell}
           level={level}
           state={displayState}
           selectedId={presentation ? presentation.event.tileId : selectedId}

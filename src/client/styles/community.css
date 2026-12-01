@@ -547,6 +547,42 @@
   width: 40px;
   height: 40px;
   min-width: 0;
+  background: var(--tool-fill);
+  border-color: var(--tool-edge);
+  color: var(--tool-ink, var(--color-ink));
+}
+.builder-palette [data-tool='floor'] {
+  --tool-fill: var(--color-floor);
+  --tool-edge: var(--color-floor-edge);
+}
+.builder-palette [data-tool='wall'] {
+  --tool-fill: var(--color-wall);
+  --tool-edge: var(--color-wall-edge);
+}
+.builder-palette [data-tool='start'] {
+  --tool-fill: var(--color-player);
+  --tool-edge: var(--color-player-edge);
+  --tool-ink: var(--color-player-ink);
+}
+.builder-palette [data-tool='enemy'],
+.builder-palette [data-tool='window'] {
+  --tool-fill: var(--color-enemy);
+  --tool-edge: var(--color-enemy-edge);
+}
+.builder-palette [data-tool='boss'] {
+  --tool-fill: var(--color-boss);
+  --tool-edge: var(--color-boss-edge);
+}
+.builder-palette [data-tool='add'],
+.builder-palette [data-tool='subtract'],
+.builder-palette [data-tool='set'] {
+  --tool-fill: var(--color-add);
+  --tool-edge: var(--color-add-edge);
+}
+.builder-palette [data-tool='multiply'],
+.builder-palette [data-tool='divide'] {
+  --tool-fill: var(--color-multiply);
+  --tool-edge: var(--color-multiply-edge);
 }
 .builder-palette button span {
   display: block;
@@ -559,6 +595,7 @@
 .community-hub .builder-palette button[aria-pressed='true'] {
   padding: 0;
   gap: 0;
+  box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 .builder-palette button[aria-pressed='true'] svg {
   flex-shrink: 0;
@@ -586,53 +623,21 @@
   gap: 6px;
 }
 .community-hub button.builder-cell {
-  padding: 2px;
-  min-height: 0;
+  padding: 0;
   aspect-ratio: 1;
   min-width: 0;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  border-radius: 4px;
-  background: var(--color-floor);
-  font-size: 0.9375rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  height: auto;
+  cursor: pointer;
+  font-size: clamp(12px, calc(var(--cell) * 0.28), 21px);
+  font-weight: 750;
 }
-.builder-cell span {
-  max-width: 100%;
+.builder-cell:has(.window-badge) > .number {
+  transform: translateY(-0.2em);
 }
-.builder-cell small {
-  font-size: 0.5625rem;
-}
-.community-hub button.builder-cell--wall {
-  background: var(--color-wall);
-  border-color: var(--color-wall-edge);
-}
-.community-hub button.builder-cell--start {
-  background: var(--color-player);
-  border: 2px solid var(--color-player-edge);
-  color: var(--color-player-ink);
-}
-.community-hub button.builder-cell--enemy {
-  background: var(--color-enemy);
-  border-color: var(--color-enemy-edge);
-}
-.community-hub button.builder-cell--boss {
-  background: var(--color-boss);
-  border-color: var(--color-boss-edge);
-}
-.community-hub button.builder-cell--add,
-.community-hub button.builder-cell--subtract {
-  background: var(--color-add);
-  border-color: var(--color-add-edge);
-}
-.community-hub button.builder-cell--multiply,
-.community-hub button.builder-cell--divide,
-.community-hub button.builder-cell--set {
-  background: var(--color-multiply);
-  border-color: var(--color-multiply-edge);
+.builder-cell .window-badge {
+  inset-inline: 0;
+  bottom: 1px;
 }
 .builder-test-status {
   display: flex;
