@@ -1,6 +1,6 @@
 # Outnumber
 
-https://github.com/user-attachments/assets/8752b05a-c41f-4e51-a689-50f9b647cd2e
+https://github.com/user-attachments/assets/74788a88-4111-49b8-86b7-e1db6be63274
 
 Outnumber is a daily Reddit puzzle. You choose a path through arithmetic tiles and enemies, and you need to reach the final boss with a bigger number than it has.
 
